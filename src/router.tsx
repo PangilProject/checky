@@ -3,9 +3,21 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import LoadingPage from "@/pages/LoadingPage/LoadingPage";
 import PrivateRoute from "./shared/ui/PrivateRoute";
+import { waitForAuth } from "./shared/stores/authStore";
+
+/** 랜딩이 로그인 확인을 기다리는 최대 시간. 넘기면 필름을 먼저 그리고 확인되는 대로 홈으로 넘긴다 */
+const LANDING_AUTH_WAIT_MS = 3000;
 
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
-const LandingPage = lazy(() => import("@/pages/LandingPage"));
+/* 로그인한 사용자에게 필름이 잠깐 비쳤다가 홈으로 넘어가지 않도록, 화면 파일과 로그인 확인을 함께 기다린다.
+   그동안은 Suspense 의 로딩 화면이 보인다. 확인이 실패하거나 늦어도 랜딩은 열어야 한다 */
+const LandingPage = lazy(() => {
+  const authChecked = Promise.race([
+    waitForAuth(),
+    new Promise((resolve) => setTimeout(resolve, LANDING_AUTH_WAIT_MS)),
+  ]).catch(() => {});
+  return Promise.all([import("@/pages/LandingPage"), authChecked]).then(([page]) => page);
+});
 const HomePage = lazy(() => import("@/pages/HomePage"));
 const CategoryPage = lazy(() => import("@/pages/CategoryPage"));
 const RoutinePage = lazy(() => import("@/pages/RoutinePage"));

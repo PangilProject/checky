@@ -48,6 +48,20 @@ const touchLastActiveIfNeeded = (uid: string, lastActiveAt: Date | null) => {
   void updateLastActive(uid).catch(() => {});
 };
 
+/** 첫 인증 확인(로그인 여부 판단)이 끝나면 풀린다. 이후에는 바로 풀린다 */
+export const waitForAuth = () => {
+  ensureAuthSubscription();
+  if (!useAuthStore.getState().isLoading) return Promise.resolve();
+
+  return new Promise<void>((resolve) => {
+    const unsubscribe = useAuthStore.subscribe((state) => {
+      if (state.isLoading) return;
+      unsubscribe();
+      resolve();
+    });
+  });
+};
+
 /** 인증 구독은 앱 생애 동안 하나만 유지한다 */
 let isSubscribed = false;
 
