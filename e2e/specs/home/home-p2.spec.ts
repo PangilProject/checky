@@ -185,12 +185,20 @@ test.describe("홈: 루틴과 캘린더", { tag: "@feature" }, () => {
     await expect(region(page, "루틴 목록").getByText("10월 18일 ~ 10월 24일")).toBeVisible();
   });
 
-  test("TC-HOME-014 새 사용자는 카테고리를 만들러 갈 수 있다", async ({ page, signIn }) => {
+  test("TC-HOME-014 새 사용자는 시작 안내를 보고 홈에서 바로 카테고리를 만든다", async ({ page, signIn }) => {
     await signIn();
     await page.goto("/home");
-    await expect(page.getByText("아직 카테고리가 없어요.")).toBeVisible();
-    await page.getByRole("link", { name: "카테고리 만들기" }).click();
-    await expect(page).toHaveURL(/\/category$/);
+    const guide = page.getByRole("region", { name: "Checky는 이렇게 시작해요" });
+    await expect(guide).toBeVisible();
+    await guide.getByRole("button", { name: "카테고리 만들기" }).click();
+
+    const create = page.getByRole("dialog", { name: "카테고리 추가" });
+    await create.getByLabel("카테고리 이름").fill("업무");
+    await create.getByRole("button", { name: "저장" }).click();
+    await expect(create).toHaveCount(0);
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(guide).toHaveCount(0);
+    await expect(region(page, "할 일 목록").getByRole("button", { name: "업무에 할 일 추가" })).toBeVisible();
   });
 });
 

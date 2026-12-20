@@ -93,8 +93,8 @@
 
 ### TC-HOME-014 새 사용자의 빈 상태
 - 우선순위: P3 / 태그: @feature / 상태: 구현됨
-- 기대: "아직 카테고리가 없어요." 와 "카테고리 만들기" 링크(→ /category), 달성 현황 빈 안내
-- 근거: src/pages/HomePage/components/TaskReport/sections/TaskList.tsx:35
+- 기대: 할 일 목록 자리에 시작 안내("Checky는 이렇게 시작해요")가 보이고, "카테고리 만들기" 로 홈에서 바로 카테고리 추가 창이 열린다. 만들면 안내가 사라지고 목록에 카테고리가 나온다
+- 근거: src/pages/HomePage/components/TaskReport/components/StartGuideCard.tsx
 
 ### TC-HOME-015 루틴 목록을 불러오지 못하면 다시 시도할 수 있다
 - 우선순위: P3 / 태그: @feature / 상태: 구현됨
