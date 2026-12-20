@@ -6,6 +6,7 @@ export {
   getTasksByDateOnce,
   getTasksByMonthOnce,
   getTasksByRangeOnce,
+  hasAnyTaskOnce,
 } from "./queries";
 
 export { updateTaskOrder } from "./order";

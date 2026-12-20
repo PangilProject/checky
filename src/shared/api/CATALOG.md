@@ -53,6 +53,7 @@
 | `buildMonthlyActivityCountMap` | 한 달치 기록을 날짜별 개수로 센다. 반환값은 `YYYY-MM-DD` -> DayCount 다. | `countMonth.ts` |
 | `collectAffectedMonths` | 바뀐 날짜들이 걸쳐 있는 달을 모은다. | `helpers/collectAffectedMonths.ts` |
 | `convertToMonthlyStatsDays` | 날짜별 Map 을 monthlyStats 문서에 넣을 형태로 바꾼다. | `helpers/convertToMonthlyStatsDays.ts` |
+| `countMissedPatches` | — | `missedPatches.ts` |
 | `DayCount` | 세는 도중 쓰는 하루치 칸. 합산값과 함께 task/routine 몫을 따로 든다. | `countMonth.ts` |
 | `getMonthlyStatsByMonthOnce` | 한 달치 집계 문서를 읽는다. | `queries.ts` |
 | `getMonthlyStatsMonthsOnce` | 집계 문서가 이미 만들어져 있는 달의 목록을 읽는다. | `queries.ts` |
@@ -97,6 +98,7 @@
 | `getRoutineReportByWeek` | 한 주 동안의 루틴 수행 현황을 표 형태로 만든다. | `report.ts` |
 | `getRoutinesByMonthOnce` | 그달에 걸쳐 있는 루틴을 읽는다. | `queries.ts` |
 | `getRoutinesOnce` | 사용자의 루틴을 모두 읽는다. 루틴 화면이 분류별로 묶어 그릴 때 쓴다. | `queries.ts` |
+| `hasAnyRoutineOnce` | 루틴을 하나라도 만든 적이 있는지 본다. 처음 쓰는 사용자 안내가 쓴다. | `queries.ts` |
 | `Routine` | 정해진 요일마다 되풀이하는 습관. | `types.ts` |
 | `RoutineCategory` | 한 분류와 그 분류에 속한 루틴들. 루틴 화면이 분류별로 묶어 보여줄 때 쓴다. | `types.ts` |
 | `RoutineCount` | — | `history.ts` |
@@ -128,6 +130,7 @@
 | `getTasksByDateOnce` | 하루치 할 일을 읽는다. 홈 화면이 오늘 목록을 그릴 때 쓴다. | `queries.ts` |
 | `getTasksByMonthOnce` | 그달의 할 일을 읽는다. 달력과 월간 집계를 다시 셀 때 쓴다. | `queries.ts` |
 | `getTasksByRangeOnce` | 기간의 할 일을 읽는다. 기록 화면이 한 주·한 달을 돌아볼 때 쓴다. | `queries.ts` |
+| `hasAnyTaskOnce` | 할 일을 하나라도 만든 적이 있는지 본다. 처음 쓰는 사용자 안내가 쓴다. | `queries.ts` |
 | `markTaskMonthsStale` | 할 일이 바뀐 달의 달 단위 캐시를 낡음으로 표시한다. | `cache.ts` |
 | `Task` | 특정 날짜에 하기로 한 할 일. date 는 `YYYY-MM-DD`, time 은 정한 경우에만 있다. | `types.ts` |
 | `updateTaskOrder` | 할 일 정렬 순서를 한 번에 저장한다. | `order.ts` |
@@ -154,4 +157,4 @@
 
 ---
 
-공개 항목 95개.
+공개 항목 98개.

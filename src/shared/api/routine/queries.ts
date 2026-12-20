@@ -1,4 +1,4 @@
-import { getDocs, query, where } from "firebase/firestore/lite";
+import { getDocs, limit, query, where } from "firebase/firestore/lite";
 import { baselineFetch } from "@/shared/utils/perfBaseline";
 import { mapDoc } from "@/shared/api/_common/mappers";
 import { formatDateLikeToYmd } from "@/shared/utils/formatDate";
@@ -32,6 +32,16 @@ export const getRoutinesOnce = async (userId: string): Promise<Routine[]> => {
   const routines = snap.docs.map((doc) => mapDoc<Routine>(doc));
   perf.end({ count: routines.length });
   return routines;
+};
+
+/**
+ * 루틴을 하나라도 만든 적이 있는지 본다. 처음 쓰는 사용자 안내가 쓴다.
+ *
+ * 한 건만 읽으므로 루틴 수와 상관없이 읽기는 1회다.
+ */
+export const hasAnyRoutineOnce = async (userId: string): Promise<boolean> => {
+  const snap = await getDocs(query(routinesRef(userId), limit(1)));
+  return !snap.empty;
 };
 
 /**

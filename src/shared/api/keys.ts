@@ -46,6 +46,8 @@ export const taskKeys = {
     [...taskKeys.all, userId, "month", month] as const,
   byRange: (userId: string, startDate: string, endDate: string) =>
     [...taskKeys.all, userId, "range", startDate, endDate] as const,
+  /** 할 일을 하나라도 만든 적이 있는지. 처음 쓰는 사용자 안내가 쓴다 */
+  exists: (userId: string) => [...taskKeys.all, userId, "exists"] as const,
 };
 
 /**
@@ -75,6 +77,8 @@ export const routineKeys = {
   byMonth: (userId: string, month: string) =>
     [...routineKeys.all, userId, "month", month] as const,
   list: (userId: string) => [...routineKeys.all, userId, "list"] as const,
+  /** 루틴을 하나라도 만든 적이 있는지. 루틴을 만들거나 지우면 all 무효화로 함께 갱신된다 */
+  exists: (userId: string) => [...routineKeys.all, userId, "exists"] as const,
 };
 
 /**

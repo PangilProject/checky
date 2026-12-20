@@ -1,4 +1,4 @@
-import { getDocs, query, where } from "firebase/firestore/lite";
+import { getDocs, limit, query, where } from "firebase/firestore/lite";
 import { tasksRef } from "./refs";
 import type { Task } from "./types";
 import { baselineFetch } from "@/shared/utils/perfBaseline";
@@ -20,6 +20,16 @@ export const getTasksByDateOnce = async ({
   const tasks = snap.docs.map(mapTaskDoc);
   perf.end({ count: tasks.length });
   return tasks;
+};
+
+/**
+ * 할 일을 하나라도 만든 적이 있는지 본다. 처음 쓰는 사용자 안내가 쓴다.
+ *
+ * 한 건만 읽으므로 할 일 수와 상관없이 읽기는 1회다.
+ */
+export const hasAnyTaskOnce = async (userId: string): Promise<boolean> => {
+  const snap = await getDocs(query(tasksRef(userId), limit(1)));
+  return !snap.empty;
 };
 
 /**
