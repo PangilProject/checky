@@ -24,6 +24,7 @@ import {
 import { DateSelectModal } from "../modals/DateSelectModal";
 import { ConfirmModal } from "@/shared/ui/ConfirmModal";
 import { toast } from "react-toastify";
+import { notifyTaskMoved } from "../hooks/useTaskDateMove";
 
 /**
  * 할 일 목록 일괄 작업(이동/복사/삭제) 설정 메뉴를 처리합니다.
@@ -82,11 +83,13 @@ export function TaskSetting() {
    * 대상이 없을 때도 알린다. 옮기거나 지울 할 일이 없으면 API 는 아무 일도 하지
    * 않고 끝나는데, 그대로 두면 확인을 눌러도 화면이 그대로여서 고장으로 보인다.
    * emptyMessage 를 넘긴 작업은 처리 건수가 0일 때 그 이유를 알려 준다.
+   * onSuccess 는 처리 건수가 있을 때 결과를 알리는 데 쓴다.
    */
   const runBulkAction = async (
     action: () => Promise<number | void>,
     failMessage: string,
     emptyMessage?: string,
+    onSuccess?: (affected: number) => void,
   ) => {
     try {
       const affected = await action();
@@ -94,6 +97,7 @@ export function TaskSetting() {
         toast.info(emptyMessage);
         return;
       }
+      if (typeof affected === "number") onSuccess?.(affected);
       setPendingAction(null);
     } catch {
       toast.error(failMessage);
@@ -129,6 +133,7 @@ export function TaskSetting() {
         dateString === todayString
           ? "이미 오늘 목록입니다."
           : "옮길 미완료 할 일이 없습니다.",
+        (moved) => notifyTaskMoved(todayString, moved),
       );
     }
 
@@ -185,6 +190,7 @@ export function TaskSetting() {
               },
               "할 일 이동에 실패했습니다. 잠시 후 다시 시도해 주세요.",
               "옮길 미완료 할 일이 없습니다.",
+              (moved) => notifyTaskMoved(formatDateToYmd(date), moved),
             );
           }}
         />

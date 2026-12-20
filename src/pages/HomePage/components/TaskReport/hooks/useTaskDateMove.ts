@@ -11,6 +11,20 @@ import {
   patchMonthlyStatsByDayDeltas,
   refreshCalendarConsistency,
 } from "@/shared/api/monthlyStats";
+import { getTodayYmd } from "@/shared/utils/formatDate";
+
+/**
+ * 옮긴 결과를 알린다. 옮긴 할 일은 지금 보던 목록에서 사라지므로 어디로 갔는지 알려 줘야 한다.
+ * 한 주 보기의 끌어 옮기기는 옮긴 칸에 바로 보이므로 쓰지 않는다.
+ */
+export const notifyTaskMoved = (nextDate: string, count = 1) => {
+  const target =
+    nextDate === getTodayYmd()
+      ? "오늘"
+      : `${Number(nextDate.slice(5, 7))}월 ${Number(nextDate.slice(8, 10))}일`;
+  const subject = count > 1 ? `할 일 ${count}개를 ` : "할 일을 ";
+  toast.success(`${subject}${target}로 옮겼습니다.`);
+};
 
 /**
  * 할 일을 다른 날짜로 옮기는 경로.

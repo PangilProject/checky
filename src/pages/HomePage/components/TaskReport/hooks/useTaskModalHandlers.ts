@@ -5,7 +5,7 @@ import {
   markTaskMonthsStale,
   updateTaskWithDateMove,
 } from "@/shared/api/task";
-import { useTaskDateMove } from "./useTaskDateMove";
+import { notifyTaskMoved, useTaskDateMove } from "./useTaskDateMove";
 import type { Task } from "@/shared/api/task";
 import type { Category } from "@/shared/api/category";
 import { monthlyStatsKeys, taskKeys } from "@/shared/api/keys";
@@ -141,6 +141,7 @@ export const useTaskModalHandlers = ({
           nextDate: taskDate,
           wasCompleted,
         });
+        notifyTaskMoved(taskDate);
       } else {
         invalidateTaskDates([taskDate]);
       }
@@ -206,6 +207,7 @@ export const useTaskModalHandlers = ({
     setIsSubmitting(true);
     try {
       await moveTaskToDate(task, nextDate);
+      notifyTaskMoved(nextDate);
       onClose();
     } catch {
       toast.error("할 일 이동에 실패했습니다. 잠시 후 다시 시도해 주세요.");
