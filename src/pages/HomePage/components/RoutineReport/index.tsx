@@ -10,6 +10,7 @@ import { RoutineReportSkeleton } from "./components/RoutineReportSkeleton";
 import { getWeekRangeInfo } from "./utils/getWeekRangeInfo";
 import { useRoutineToggle } from "./hooks/useRoutineToggle";
 import { Button, Stack } from "@/shared/ui/primitives";
+import { useHasAnyRoutineQuery } from "@/shared/hooks/useHasAnyRoutineQuery";
 
 /**
  * 주간 루틴 리포트 섹션을 렌더링합니다.
@@ -33,6 +34,12 @@ function RoutineReportSection() {
     startDate: week.startDate,
     endDate: week.endDate,
   });
+
+  // 이번 주가 비었을 때만, 루틴을 아예 만든 적이 없는지 한 건 읽어 본다
+  const { data: hasAnyRoutine } = useHasAnyRoutineQuery(
+    user?.uid,
+    report?.rows.length === 0,
+  );
 
   const handleToggle = useRoutineToggle({
     userId: user?.uid,
@@ -72,7 +79,11 @@ function RoutineReportSection() {
         </Stack>
       ) : (
         // 2-3. 테이블
-        <RoutineTable report={report} onToggle={handleToggle} />
+        <RoutineTable
+          report={report}
+          onToggle={handleToggle}
+          hasNoRoutineYet={hasAnyRoutine === false}
+        />
       )}
     </section>
   );

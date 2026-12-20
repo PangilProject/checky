@@ -7,25 +7,35 @@ import { GoDash } from "react-icons/go";
 import { getWeekendTextClass } from "@/shared/constants/dateLabels";
 import { getCategoryTextColor } from "@/shared/constants/colors";
 import { getTodayYmd } from "@/shared/utils/formatDate";
+import { Link } from "react-router-dom";
 
 interface RoutineTableProps {
   report: RoutineReport;
   onToggle: (routineId: string, date: string, current: boolean) => void;
+  /** 루틴을 한 번도 만든 적이 없다. 이번 주만 빈 것과 구분해 이 표가 무엇인지 알려 준다 */
+  hasNoRoutineYet?: boolean;
 }
 
 /**
  * 주간 루틴 리포트 테이블을 렌더링합니다.
  * 요일별 체크 상태 토글과 루틴별 합계 표시를 담당합니다.
  */
-export const RoutineTable = ({ report, onToggle }: RoutineTableProps) => {
+export const RoutineTable = ({ report, onToggle, hasNoRoutineYet = false }: RoutineTableProps) => {
   const { week, rows } = report;
 
   if (rows.length === 0) {
     return (
-      <div className="w-full flex flex-col items-center pt-20">
+      <div className="w-full flex flex-col items-center gap-2 pt-20">
         <Text variant="bodySm" tone="muted">
-          해당 기간에 루틴이 없습니다.
+          {hasNoRoutineYet
+            ? "요일을 정한 루틴이 여기에 매주 나와요."
+            : "해당 기간에 루틴이 없습니다."}
         </Text>
+        {hasNoRoutineYet && (
+          <Link to="/routine" className="text-xs text-accent hover:opacity-70">
+            루틴 만들러 가기
+          </Link>
+        )}
       </div>
     );
   }
