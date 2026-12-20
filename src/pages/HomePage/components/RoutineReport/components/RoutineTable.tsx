@@ -38,6 +38,15 @@ export const RoutineTable = ({ report, onToggle }: RoutineTableProps) => {
     // 좁은 화면에서 페이지 전체가 가로로 밀리지 않도록 표 자체만 스크롤시킨다
     <div className="w-full overflow-x-auto">
       <table border={1} cellPadding={8} className="w-full min-w-85">
+        {/* auto 레이아웃은 내용 폭에 비례해 열을 나눠, 합계가 두 자리가 되면 열 경계가 밀린다.
+            요일·합계 열 폭을 고정하고 루틴 열이 나머지를 갖게 한다. */}
+        <colgroup>
+          <col />
+          {week.days.map((day) => (
+            <col key={day.date} className="w-[8%]" />
+          ))}
+          <col className="w-[15%]" />
+        </colgroup>
         <thead>
           <tr className="border-b border-content-muted">
             <TD className="border-r border-content-muted">루틴</TD>
@@ -109,7 +118,9 @@ export const RoutineTable = ({ report, onToggle }: RoutineTableProps) => {
 
                 {/* 3. 루틴 합계 */}
                 <TD className="border-l border-content-muted">
-                  <Text variant="bodySm">{`${doneCount} / ${totalCount}`}</Text>
+                  <Text variant="bodySm" className="tabular-nums whitespace-nowrap">
+                    {`${doneCount} / ${totalCount}`}
+                  </Text>
                 </TD>
               </tr>
             );
@@ -151,14 +162,14 @@ const RoutineTotalRow = ({ report }: { report: RoutineReport }) => {
         {dayCells.map(({ day, done, total }) => (
           <TD key={day.date}>
             <span
-              className={`text-xs ${getWeekendTextClass(day.day) ?? "text-content-muted"}`}
+              className={`text-xs tabular-nums whitespace-nowrap ${getWeekendTextClass(day.day) ?? "text-content-muted"}`}
             >
               {day.date > today || total === 0 ? "–" : `${done}/${total}`}
             </span>
           </TD>
         ))}
         <TD className="border-l border-content-muted">
-          <Text variant="bodySm" className="font-bold">
+          <Text variant="bodySm" className="font-bold tabular-nums whitespace-nowrap">
             {`${weekDone} / ${weekTotal}`}
           </Text>
         </TD>
