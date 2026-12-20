@@ -1,8 +1,11 @@
 import type { useTaskList } from "../hooks/useTaskList";
 import { TaskCategorySection } from "../components/TaskCategorySection";
 import { TaskListSkeleton } from "../components/TaskListSkeleton";
-import { Link } from "react-router-dom";
-import { Stack, Text } from "@/shared/ui/primitives";
+import { useState } from "react";
+import CategoryModal from "@/pages/CategoryPage/components/CategoryModal";
+import { StartGuideCard } from "../components/StartGuideCard";
+import { StartGuideBar } from "../components/StartGuideBar";
+import { useStartGuide } from "../hooks/useStartGuide";
 
 /**
  * 카테고리별 할 일 목록을 그린다.
@@ -28,28 +31,29 @@ export const TaskListSection = ({
     reorderTasks,
   } = taskList;
 
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const startGuide = useStartGuide({
+    categoryCount: categories.length,
+    dayTaskCount: tasks.filter((task) => task.date === dateString).length,
+  });
+
   return (
     <div className="flex flex-col w-full">
       {isLoading ? (
         <TaskListSkeleton />
       ) : categories.length === 0 ? (
-        // 카테고리가 없으면 빈 공간만 보이므로 다음 행동을 안내한다
-        <Stack gap={2} direction="col" align="center" className="py-8">
-          <Text variant="bodySm" tone="muted">
-            아직 카테고리가 없어요.
-          </Text>
-          <Text variant="bodySm" tone="muted">
-            카테고리를 먼저 만들어 주세요.
-          </Text>
-          <Link
-            to="/category"
-            className="mt-1 rounded-md bg-primary px-4 py-1 text-sm font-bold text-on-primary"
-          >
-            카테고리 만들기
-          </Link>
-        </Stack>
+        // 카테고리가 없으면 할 일도 루틴도 만들 수 없다. 빈 자리에 시작 순서를 안내하고
+        // 카테고리는 페이지를 옮기지 않고 여기서 바로 만들게 한다
+        <StartGuideCard onCreateCategory={() => setIsCategoryModalOpen(true)} />
       ) : (
         <>
+          {startGuide.isVisible && (
+            <StartGuideBar
+              hasTask={startGuide.hasTask}
+              hasRoutine={startGuide.hasRoutine}
+              onDismiss={startGuide.dismiss}
+            />
+          )}
           {categories.map((category) => (
             <TaskCategorySection
               key={category.id}
@@ -66,6 +70,10 @@ export const TaskListSection = ({
             />
           ))}
         </>
+      )}
+
+      {isCategoryModalOpen && (
+        <CategoryModal mode="CREATE" onClose={() => setIsCategoryModalOpen(false)} />
       )}
     </div>
   );
