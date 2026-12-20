@@ -3,6 +3,7 @@ import { VscTriangleLeft, VscTriangleRight } from "react-icons/vsc";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useCategoriesQuery } from "@/shared/hooks/useCategoriesQuery";
 import { formatDateToYmd, getTodayYmd, parseYmd } from "@/shared/utils/formatDate";
+import { getSignupYmd } from "@/shared/utils/getSignupYmd";
 import { moveMonth, moveWeek } from "@/shared/utils/dateNavigation";
 import {
   getAchievementRanges,
@@ -53,6 +54,14 @@ function RecordPage() {
 
   const { summary, isLoading, isError, refetch } = useRecordData(period);
   const { data: categories = [] } = useCategoriesQuery(user?.uid ?? "");
+
+  // 가입한 기간에 아직 해낸 것이 없으면 가입 뒤 기록이 하나도 없다는 뜻이다. 따로 읽지 않고 안다
+  const signupYmd = getSignupYmd(user);
+  const isFirstRecord =
+    signupYmd !== null &&
+    period.startDate <= signupYmd &&
+    signupYmd <= period.endDate &&
+    summary.tasks.done + summary.routines.done === 0;
 
   const periodLabel =
     mode === "month"
@@ -128,7 +137,7 @@ function RecordPage() {
       ) : (
         <>
           <RecordTiles summary={summary} />
-          <CategoryBreakdown summary={summary} />
+          <CategoryBreakdown summary={summary} isFirstRecord={isFirstRecord} />
           <RemainingTasks summary={summary} categories={categories} todayYmd={todayYmd} />
           <RoutineRows summary={summary} />
         </>

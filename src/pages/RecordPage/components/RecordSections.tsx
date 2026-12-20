@@ -63,8 +63,19 @@ export const RecordTiles = ({ summary }: { summary: RecordSummary }) => {
   );
 };
 
-/** 해낸 할 일의 분류별 비중 */
-export const CategoryBreakdown = ({ summary }: { summary: RecordSummary }) => {
+/**
+ * 해낸 할 일의 분류별 비중.
+ *
+ * isFirstRecord 는 가입한 기간인데 아직 해낸 것이 없다는 뜻이다. 그때는 "없다"보다
+ * 이 화면에 무엇이 모이는지를 알려 준다.
+ */
+export const CategoryBreakdown = ({
+  summary,
+  isFirstRecord = false,
+}: {
+  summary: RecordSummary;
+  isFirstRecord?: boolean;
+}) => {
   const doneTotal = summary.tasks.done;
 
   return (
@@ -72,7 +83,9 @@ export const CategoryBreakdown = ({ summary }: { summary: RecordSummary }) => {
       <SectionTitle>분류별로 해낸 할 일</SectionTitle>
       {doneTotal === 0 ? (
         <Text variant="bodySm" tone="muted">
-          이 기간에 해낸 할 일이 없어요.
+          {isFirstRecord
+            ? "홈에서 체크한 할 일과 루틴이 기간별로 여기에 모여요."
+            : "이 기간에 해낸 할 일이 없어요."}
         </Text>
       ) : (
         <>
