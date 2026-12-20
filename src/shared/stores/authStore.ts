@@ -48,6 +48,33 @@ const touchLastActiveIfNeeded = (uid: string, lastActiveAt: Date | null) => {
   void updateLastActive(uid).catch(() => {});
 };
 
+/**
+ * 지난 인증 확인에서 로그인 상태였는지 남겨 두는 표식.
+ *
+ * 저장된 로그인이 있으면 firebase 는 서버에 사용자를 다시 확인한 뒤에야 첫 상태를 알려 줘,
+ * 느린 망에서는 몇 초가 걸린다. 랜딩은 이 표식만 보고 바로 홈으로 넘긴다.
+ * 표식이 실제 세션과 어긋나도 홈의 가드가 다시 확인해 로그인 화면으로 보낸다.
+ */
+const SIGNED_IN_HINT_KEY = "checky:signedIn";
+
+/** 사파리 프라이빗 모드처럼 저장소 접근이 막힌 환경도 있으므로 실패를 흡수한다 */
+export const hasSignedInHint = () => {
+  try {
+    return localStorage.getItem(SIGNED_IN_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const setSignedInHint = (signedIn: boolean) => {
+  try {
+    if (signedIn) localStorage.setItem(SIGNED_IN_HINT_KEY, "1");
+    else localStorage.removeItem(SIGNED_IN_HINT_KEY);
+  } catch {
+    // 표식은 지름길일 뿐이라 저장하지 못해도 인증 흐름은 그대로다
+  }
+};
+
 /** 첫 인증 확인(로그인 여부 판단)이 끝나면 풀린다. 이후에는 바로 풀린다 */
 export const waitForAuth = () => {
   ensureAuthSubscription();
@@ -70,6 +97,8 @@ export const ensureAuthSubscription = () => {
   isSubscribed = true;
 
   onAuthStateChanged(auth, (firebaseUser) => {
+    setSignedInHint(Boolean(firebaseUser));
+
     // 1. 로그아웃 상태
     if (!firebaseUser) {
       // 권한 판단 캐시를 비워 다음 로그인에 이전 계정 값이 재사용되지 않게 한다

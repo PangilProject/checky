@@ -1,9 +1,9 @@
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import LoadingPage from "@/pages/LoadingPage/LoadingPage";
 import PrivateRoute from "./shared/ui/PrivateRoute";
-import { waitForAuth } from "./shared/stores/authStore";
+import { hasSignedInHint, waitForAuth } from "./shared/stores/authStore";
 
 /** 랜딩이 로그인 확인을 기다리는 최대 시간. 넘기면 필름을 먼저 그리고 확인되는 대로 홈으로 넘긴다 */
 const LANDING_AUTH_WAIT_MS = 3000;
@@ -52,7 +52,11 @@ function Router() {
       <Suspense fallback={<LoadingPage />}>
         <Routes>
           {/* 서비스 소개. 첫 화면이며, 로그인한 사용자와 설치한 앱은 홈으로 보낸다 */}
-          <Route path="/" element={<LandingPage />} />
+          {/* 지난번에 로그인해 있던 사용자는 랜딩 파일도, 서버 확인도 기다리지 않고 바로 넘긴다 */}
+          <Route
+            path="/"
+            element={hasSignedInHint() ? <Navigate to="/home" replace /> : <LandingPage />}
+          />
 
           {/* 로그인 */}
           <Route path="/login" element={<LoginPage />} />
